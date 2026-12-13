@@ -62,9 +62,12 @@ namespace Silksong4x3
             // Scene bounds are computed on scene load; recompute them when the view height changes mid-scene
             // (resolution change in the options menu).
             ForceCameraAspect.MainCamHeightMultChanged += RefreshBounds;
+
+            MenuOptions.Install(harmony);
         }
 
         private static readonly MethodInfo GetTilemapInfo = AccessTools.Method(typeof(CameraController), "GetTilemapInfo");
+        private static readonly FieldInfo AspectLastX = AccessTools.Field(typeof(ForceCameraAspect), "lastX");
         private static float lastHeightMult = -1f;
 
         private static void RefreshBounds(float heightMult)
@@ -72,11 +75,26 @@ namespace Silksong4x3
             if (Mathf.Approximately(heightMult, lastHeightMult)) return;
             bool first = lastHeightMult < 0f;
             lastHeightMult = heightMult;
-            if (first || GetTilemapInfo == null) return;
+            if (!first) ApplyBounds();
+        }
+
+        // Recomputes the current room's camera bounds (after a view height or Camera Room Lock change).
+        internal static void ApplyBounds()
+        {
+            if (GetTilemapInfo == null) return;
             var gc = GameCameras.SilentInstance;
             if (gc == null || gc.cameraController == null) return;
             try { GetTilemapInfo.Invoke(gc.cameraController, null); }
             catch (Exception e) { Log.LogDebug($"bounds refresh skipped: {e.InnerException?.Message ?? e.Message}"); }
+        }
+
+        // Makes the game recompute its viewport now (it normally does only when the window size changes); the view
+        // height change then refreshes the bounds through MainCamHeightMultChanged.
+        internal static void ApplyAspect()
+        {
+            var gc = GameCameras.SilentInstance;
+            if (gc != null && gc.forceCameraAspect != null && AspectLastX != null)
+                AspectLastX.SetValue(gc.forceCameraAspect, -1);
         }
 
         private static bool IsConst(CodeInstruction ci, float value) =>
