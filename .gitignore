@@ -1,0 +1,6 @@
+bin/
+obj/
+# Game and BepInEx DLLs used as build references: copy from the install, do not commit
+lib/
+# Downloaded BepInEx release
+dist/
