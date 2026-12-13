@@ -7,6 +7,10 @@ A [BepInEx](https://github.com/BepInEx/BepInEx) 5 plugin that gives Hollow Knigh
 It was made for the Retroid Pocket Nova (1280×960 panel, running Silksong through Proton), but it works for any
 narrow screen or window.
 
+> **AI disclosure:** this plugin was written with an AI coding assistant ([Claude Code](https://claude.com/claude-code)):
+> the code, this README and the analysis of the game's code behind them. I tested it by hand on my own device. If
+> you'd rather not use AI-generated code, I'm sorry, but that's how this was made.
+
 ## What it does
 
 Silksong already supports aspect ratios from 16:10 to 21:9. On screens narrower than 16:9 it shows more of the
